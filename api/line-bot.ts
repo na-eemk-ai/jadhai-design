@@ -382,10 +382,71 @@ async function line(path: string, payload: unknown) {
   if (!r.ok) console.error("LINE", path, r.status, await r.text());
 }
 
+const GEMINI_MODELS = [
+  env("GEMINI_MODEL"),
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+].filter((m): m is string => !!m);
+let goodGemini: string | null = null;
+
+async function askGemini(past: { role: string; text: string }[], text: string): Promise<string> {
+  const key = env("GEMINI_API_KEY");
+  if (!key) throw new Error("no GEMINI_API_KEY");
+  const contents = [...past, { role: "user", text }].map((m) => ({
+    role: m.role === "assistant" ? "model" : m.role, parts: [{ text: m.text }],
+  }));
+  const order = goodGemini ? [goodGemini, ...GEMINI_MODELS.filter((m) => m !== goodGemini)] : GEMINI_MODELS;
+  let lastErr = "";
+  for (const model of order) {
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents,
+          generationConfig: { temperature: 0.4, maxOutputTokens: 800 },
+        }),
+      },
+    );
+    if (!r.ok) {
+      lastErr = `gemini ${model} ${r.status} ${(await r.text()).slice(0, 300)}`;
+      console.warn(lastErr);
+      if (r.status === 403 || r.status === 401) break;
+      continue;
+    }
+    const j = await r.json();
+    const out = (j.candidates?.[0]?.content?.parts ?? [])
+      .map((p: { text?: string }) => p.text ?? "").join("").trim();
+    if (!out) { lastErr = `gemini ${model} empty`; continue; }
+    goodGemini = model;
+    return out;
+  }
+  throw new Error(lastErr || "no gemini model");
+}
+
 async function askAI(userId: string, text: string): Promise<string> {
-  const key = env("AI_GATEWAY_API_KEY") || oidc || env("VERCEL_OIDC_TOKEN");
-  if (!key) throw new Error("no AI Gateway credentials");
   const past = history.get(userId) ?? [];
+  const remember = (out: string) => {
+    const clean = out.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").slice(0, 4800);
+    history.set(userId, [...past, { role: "user", text }, { role: "assistant", text: clean }].slice(-8));
+    return clean;
+  };
+  let gemErr = "";
+  if (env("GEMINI_API_KEY")) {
+    try {
+      return remember(await askGemini(past, text));
+    } catch (e) {
+      gemErr = String(e);
+      console.error(e);
+    }
+  }
+  const key = env("AI_GATEWAY_API_KEY") || oidc || env("VERCEL_OIDC_TOKEN");
+  if (!key) throw new Error(gemErr || "no AI credentials");
   const messages = [
     { role: "system", content: SYSTEM },
     ...[...past, { role: "user", text }].map((m) => ({ role: m.role, content: m.text })),
@@ -408,11 +469,9 @@ async function askAI(userId: string, text: string): Promise<string> {
     const out = String(j.choices?.[0]?.message?.content ?? "").trim();
     if (!out) { lastErr = `${model} empty`; continue; }
     goodModel = model;
-    const clean = out.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").slice(0, 4800);
-    history.set(userId, [...past, { role: "user", text }, { role: "assistant", text: clean }].slice(-8));
-    return clean;
+    return remember(out);
   }
-  throw new Error(lastErr || "no model available");
+  throw new Error([gemErr, lastErr].filter(Boolean).join(" | ") || "no model available");
 }
 
 // deno-lint-ignore no-explicit-any
@@ -439,7 +498,7 @@ async function handle(ev: any) {
       answer = await askAI(userId, text.slice(0, 1500));
     } catch (e) {
       console.error(e);
-      if (/customer_verification_required|401/.test(String(e))) aiBlocked = true;
+      if (!env("GEMINI_API_KEY") && /customer_verification_required|401/.test(String(e))) aiBlocked = true;
     }
   }
   if (!answer) answer = faq(text);
@@ -451,6 +510,7 @@ export async function GET(req: Request): Promise<Response> {
     ok: true,
     lineSecret: !!env("LINE_CHANNEL_SECRET"),
     lineToken: !!env("LINE_CHANNEL_ACCESS_TOKEN"),
+    gemini: !!env("GEMINI_API_KEY"),
     ai: !!(env("AI_GATEWAY_API_KEY") || req.headers.get("x-vercel-oidc-token") || env("VERCEL_OIDC_TOKEN")),
     enabled: env("BOT_ENABLED") !== "false",
   };
@@ -458,7 +518,7 @@ export async function GET(req: Request): Promise<Response> {
     oidc = req.headers.get("x-vercel-oidc-token");
     try {
       status.reply = await askAI("selftest", "สไลด์ 10 หน้า ราคาเท่าไหร่ครับ");
-      status.model = goodModel;
+      status.model = goodGemini && env("GEMINI_API_KEY") ? goodGemini : goodModel;
     } catch (e) {
       status.error = String(e).slice(0, 600);
       status.faqReply = faq("สไลด์ 10 หน้า ราคาเท่าไหร่ครับ");
