@@ -4,7 +4,7 @@
 // Optional: AI_MODEL (try this model first), BOT_ENABLED ("false" to pause)
 
 // deno-lint-ignore no-explicit-any
-const env = (k: string): string | undefined => (globalThis as any).process?.env?.[k];
+const env = (k: string): string | undefined => (globalThis as any).process?.env?.[k]?.trim();
 
 const SHOP_INFO = `
 ร้าน: จัดให้ Design (LINE @135bxehy) รับงานออนไลน์ทั่วประเทศ คุยงานและส่งไฟล์ทาง LINE
