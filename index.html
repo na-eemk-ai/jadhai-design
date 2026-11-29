@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดให้ Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Anuphan:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a young studio's shopfront, confident and friendly
+   IDEA a print-shop window: real posters pinned up, a price card taped beside them
+   PICTURE the owner's own Public Hearing campaign posters, fanned like a pinned stack
+   COLOUR hot pink #ff2e84 from the campaign, deep ink-blue #141238, white; night same ink as ground
+   TYPE Kanit 700 display (rounded Thai like the posters) + Anuphan text
+   LAYOUT laptop: title + LINE button left, fanned posters right; phone: title, posters, button */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#100e2c);--ink:light-dark(#141238,#f4f2ff);--soft:light-dark(#f3f1ff,#1b1842);--line:light-dark(#dcd8f5,#2e2a63);--pink:#ff2e84;--blue:#3b4fe0;--muted:light-dark(#4d4a72,#bdb8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Kanit,Anuphan,sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:20px}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+.logo{font-family:Kanit,sans-serif;font-weight:700;font-size:22px;text-decoration:none}
+.logo{display:block;background:#fff;border-radius:10px;padding:4px 8px}
+.logo img{height:36px;width:auto}
+.mascot{width:clamp(120px,16vw,180px);flex:none;filter:drop-shadow(0 8px 16px rgba(0,0,0,.25))}
+.contact .who{display:flex;align-items:center;gap:20px}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+nav .links a:hover{color:var(--pink)}
+.hero{background:#141238;color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.hero .fan{margin-top:12px}
+.hero h1{font-size:clamp(40px,6vw,68px)}
+.hero h1 span{display:inline-block;background:var(--pink);padding:0 12px;border-radius:8px;margin-top:6px}
+.hero p{font-size:18px;color:#d9d6ff;max-width:34em;margin:20px 0 28px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent}
+.btn.line{background:#06c755;color:#fff}
+.btn.ghost{border-color:#fff;color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.shot:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.tags span{border:1px solid #4a46a0;color:#d9d6ff;border-radius:999px;padding:4px 12px;font-size:14px}
+.fan{position:relative;aspect-ratio:5/4;width:100%;max-width:700px;margin-inline:auto}
+.fan img{position:absolute;width:44%;top:50%;left:50%;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .4s}
+.fan img:nth-child(1){transform:translate(-105%,-48%) rotate(-9deg)}
+.fan img:nth-child(2){transform:translate(-5%,-50%) rotate(8deg)}
+.fan img:nth-child(3){transform:translate(-55%,-52%) rotate(-1deg);z-index:2}
+.fan:hover img:nth-child(1){transform:translate(-115%,-48%) rotate(-12deg)}
+.fan:hover img:nth-child(2){transform:translate(5%,-50%) rotate(11deg)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.head p{margin:8px 0 0;color:var(--muted);max-width:40em}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.arrows button:hover{background:var(--pink);border-color:var(--pink);color:#fff}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.shot{flex:0 0 clamp(220px,26vw,300px);scroll-snap-align:start;border:0;padding:0;background:none;cursor:zoom-in;border-radius:10px;overflow:hidden}
+.shot img{aspect-ratio:4/5;object-fit:cover;width:100%;transition:transform .3s}
+.shot:hover img{transform:scale(1.03)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.gal figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.gal button{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:0;overflow:hidden;cursor:zoom-in;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center}
+.gal button img{width:100%;height:100%;object-fit:contain;transition:transform .3s}
+.gal button:hover img{transform:scale(1.03)}
+.gal figcaption{font-size:14px;color:var(--muted)}
+.gal figcaption b{display:block;color:var(--ink);font-size:15px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+.soft{background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.card .kind{font-size:14px;color:var(--pink);font-weight:600}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card .stack{font-size:13px;color:var(--muted);margin-top:auto;padding-top:8px}
+.card a{font-weight:600;color:var(--blue);overflow-wrap:anywhere;font-size:14px}
+:root[data-theme=dark] .card a{color:#9fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card a{color:#9fb0ff}}
+.team{display:inline-block;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;color:var(--muted);font-weight:400}
+.prices{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td.p{text-align:right;white-space:nowrap;font-family:Kanit,sans-serif;font-weight:700;font-size:18px}
+td small{display:block;color:var(--muted);font-size:14px}
+.terms{background:#141238;color:#fff;border-radius:16px;padding:24px}
+.terms h3{margin-bottom:12px}
+.terms ul{margin:0;padding-left:20px}
+.terms li{margin:8px 0}
+.terms .promo{margin-top:16px;background:var(--pink);border-radius:10px;padding:12px 14px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.steps div{border-top:4px solid var(--pink);padding-top:12px}
+.steps b{font-family:Kanit,sans-serif;font-size:18px;display:block}
+.steps p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.contact{background:var(--pink);color:#fff}
+.contact .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.contact h2{font-size:clamp(28px,4vw,44px)}
+.contact p{margin:8px 0 0;font-size:18px}
+.contact .btn.line{background:#fff;color:#141238}
+footer{padding:20px max(5vw,16px);font-size:14px;color:var(--muted);text-align:center}
+dialog{border:0;padding:0;background:transparent;max-width:min(92vw,720px)}
+dialog::backdrop{background:rgba(10,8,30,.88)}
+dialog img{max-height:86vh;width:auto;margin:auto;border-radius:10px}
+dialog .bar{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+dialog button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#141238;font-weight:600;cursor:pointer;font-family:inherit}
+@media(max-width:860px){.hero .wrap,.prices{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){nav .links{margin-left:0;gap:14px}.steps{grid-template-columns:minmax(0,1fr)}th,td{padding:10px 6px}td.p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><img src="img/logo.png" alt="จัดให้ Design"></a>
+  <div class="links"><a href="#work">โซเชียล</a><a href="#print">โปสเตอร์ & สไลด์</a><a href="#code">งานโค้ด</a><a href="#price">ราคา</a><a href="#contact">ติดต่อ</a></div>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1>รับออกแบบสื่อ<br><span>จัดให้ครบ</span></h1>
+    <p>โปสเตอร์ อินโฟกราฟิก สไลด์นำเสนอ ตั้งค่า LINE OA และเขียนเว็บง่ายๆ ให้ร้านค้า งานอีเวนต์ และหน่วยงาน งานออกแบบทุกชิ้นทำใหม่ให้ตรงกับเนื้อหาของคุณ</p>
+    <div class="btns">
+      <a class="btn line" href="https://line.me/R/ti/p/@135bxehy">แอด LINE @135bxehy</a>
+      <a class="btn ghost" href="#price">ดูราคา</a>
+    </div>
+    <div class="tags"><span>โปสเตอร์</span><span>อินโฟกราฟิก</span><span>สไลด์</span><span>LINE OA</span><span>เว็บไซต์</span></div>
+  </div>
+  <div class="fan" aria-hidden="true">
+    <img src="img/ps9_hot.jpg" alt="">
+    <img src="img/ps1_vote.jpg" alt="">
+    <img src="img/ps2_cover.jpg" alt="">
+  </div>
+</div></header>
+
+<section class="band" id="work"><div class="wrap">
+  <div class="head">
+    <div>
+      <h2>แคมเปญโซเชียล 9 โพสต์</h2>
+      <p>ชุดโพสต์ประชาพิจารณ์เลือกผ้าเสื้อพละใหม่ของสภานักเรียน วางคอนเซปต์ ถ่ายภาพ และออกแบบใน Photoshop ให้เรียงต่อกันบนหน้าฟีด กดที่รูปเพื่อดูขนาดใหญ่</p>
+    </div>
+    <div class="arrows"><button id="prev" aria-label="รูปก่อนหน้า">‹</button><button id="next" aria-label="รูปถัดไป">›</button></div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <p class="note">เบลอใบหน้าบุคคลในภาพเพื่อความเป็นส่วนตัว</p>
+</div></section>
+
+<section class="band" id="print"><div class="wrap">
+  <div class="head"><div>
+    <h2>โปสเตอร์ สไลด์ และสิ่งพิมพ์</h2>
+    <p>โปสเตอร์โครงงาน ใบปลิว โบรชัวร์ และสไลด์นำเสนอที่ออกแบบใน Canva กดที่รูปเพื่อดูขนาดใหญ่</p>
+  </div></div>
+  <div class="gal" id="gal"></div>
+  <p class="note">เนื้อหางานโครงงานถูกเบลอไว้เพื่อรักษาสิทธิ์ของเจ้าของผลงาน และเบลอใบหน้าบุคคลเพื่อความเป็นส่วนตัว</p>
+</div></section>
+
+<section class="band soft" id="code"><div class="wrap">
+  <div class="head"><div>
+    <h2>งานเว็บ แอป และเกม</h2>
+    <p>ตัวอย่างงานโค้ดที่ทำจริง ชิ้นที่ทำร่วมกับทีมติดป้ายไว้</p>
+  </div></div>
+  <div class="grid" id="apps"></div>
+</div></section>
+
+<section class="band" id="price"><div class="wrap">
+  <div class="head"><div><h2>ราคา</h2><p>ราคาเปิดร้าน เป็นมิตรกับนักเรียนและร้านเล็ก งานใหญ่หรือมีรายละเอียดเยอะ แจ้งราคาก่อนเริ่มงานทุกครั้ง</p></div></div>
+  <div class="prices">
+    <div class="scroll"><table>
+      <thead><tr><th>บริการ</th><th style="text-align:right">ราคา</th></tr></thead>
+      <tbody id="ptable"></tbody>
+    </table></div>
+    <aside class="terms">
+      <h3>เงื่อนไข</h3>
+      <ul>
+        <li>มัดจำ 50% ก่อนเริ่มงาน</li>
+        <li>แก้งานได้ 2 ครั้ง ครั้งต่อไปครั้งละ 30 บาท</li>
+        <li>งานด่วนภายใน 24 ชั่วโมง บวกเพิ่ม 30%</li>
+        <li>งานออกแบบทำจากเนื้อหาที่ลูกค้าเตรียมมา งานโครงงานหรืองานแข่ง โปรดเช็กกติกาของงานก่อนจ้าง</li>
+        <li>ตอบแชตช่วงเย็นวันธรรมดา และวันเสาร์–อาทิตย์</li>
+      </ul>
+      <div class="promo">โปรเปิดร้าน ลด 20% สำหรับลูกค้า 5 ท่านแรกที่ช่วยรีวิวงาน</div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2 style="margin-bottom:24px">ขั้นตอนการจ้าง</h2>
+  <div class="steps">
+    <div><b>ทักแชต</b><p>บอกประเภทงาน ขนาด และวันที่ต้องใช้</p></div>
+    <div><b>สรุปราคา</b><p>ส่งเนื้อหาและตัวอย่างที่ชอบ แล้วโอนมัดจำ 50%</p></div>
+    <div><b>ดูแบบแรก</b><p>ได้แบบร่างตามเวลาที่ตกลง แก้ได้ 2 ครั้ง</p></div>
+    <div><b>รับไฟล์</b><p>ชำระส่วนที่เหลือ รับไฟล์พร้อมใช้หรือพร้อมพิมพ์</p></div>
+  </div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="wrap">
+  <div class="who">
+    <img class="mascot" src="img/mascot.png" alt="มาสคอตจัดให้ Design">
+    <div>
+      <h2>มีงานอยากให้จัดให้?</h2>
+      <p>ทัก LINE @135bxehy ได้เลย</p>
+    </div>
+  </div>
+  <a class="btn line" href="https://line.me/R/ti/p/@135bxehy">เพิ่มเพื่อนใน LINE</a>
+</div></section>
+
+<footer>© จัดให้ Design · สตูล · ผลงานทุกชิ้นสงวนสิทธิ์ ห้ามนำไปใช้ต่อ</footer>
+
+<dialog id="box">
+  <img id="big" alt="">
+  <div class="bar"><button id="bprev">‹ ก่อนหน้า</button><button id="bclose">ปิด</button><button id="bnext">ถัดไป ›</button></div>
+</dialog>
+
+<script>
+{
+const posts=[
+ ['ps2_cover.jpg','ปกแคมเปญ ผ้าใหม่ Public Hearing'],
+ ['ps5_fabricA.jpg','แนะนำผ้าแบบ A'],
+ ['ps6_closeA.jpg','ส่องใกล้ๆ ผ้าแบบ A'],
+ ['ps3_fabricB.jpg','แนะนำผ้าแบบ B'],
+ ['ps4_closeB.jpg','ส่องใกล้ๆ ผ้าแบบ B'],
+ ['ps7_pick.jpg','A หรือ B เลือกได้'],
+ ['ps8_steps.jpg','3 ขั้นตอนโหวต'],
+ ['ps1_vote.jpg','โพสต์ชวนโหวต'],
+ ['ps9_hot.jpg','โพสต์เปิดประเด็น ร้อน หนา อบ']
+];
+const prints=[
+ ['cv_rtle.jpg','โปสเตอร์โครงงาน 90×110 ซม.','ทฤษฎีการสั่นพ้องของธาตุชีวิต (RTLE)'],
+ ['cv_leather.jpg','โปสเตอร์โครงงาน','หนังเทียมชีวภาพจากเปลือกขนุน'],
+ ['cv_tamyai.jpg','โปสเตอร์งานแข่ง','TamYai · MEDiHack'],
+ ['cv_blood.jpg','ใบปลิว A4','AI for Accessible Blood Diagnosis'],
+ ['cv_brochure1.jpg','โบรชัวร์สามพับ (ด้านนอก)','LO-HIT'],
+ ['cv_brochure2.jpg','โบรชัวร์สามพับ (ด้านใน)','LO-HIT'],
+ ['cv_isan.jpg','ปกสไลด์นำเสนอ','เซิ้งกระติบข้าว อีสาน'],
+ ['cv_coldwar.jpg','ปกสไลด์นำเสนอ','สงครามเย็น'],
+ ['cv_ladle1.jpg','โปสเตอร์ภาพยนตร์สั้น','The Last Ladle']
+];
+const apps=[
+ ['AI การแพทย์','TB-Next','ตัวช่วยคัดกรองวัณโรคในผู้ป่วย HIV โมเดลภาพรันในเครื่อง ไม่ส่งข้อมูลผู้ป่วยออกอินเทอร์เน็ต','ONNX Runtime Web · Computer Vision','https://huggingface.co/spaces/ddfrt/tb-hiv-screening','huggingface.co/spaces/ddfrt/tb-hiv-screening',0],
+ ['เว็บไซต์ส่วนตัว','เว็บนักเขียน "เลยหรอ"','รวมช่องทางของนักเขียน มีระบบโดเนต และตัวละครที่วาดเองที่โตขึ้นตามยอดโดเนต','HTML/CSS/JS · GitHub Pages','https://loeiro.github.io','loeiro.github.io',0],
+ ['เว็บแอปสำหรับองค์กร','สมุดบันทึกวินัยสภา','ระบบให้สมาชิกสภานักเรียนค้นหานักเรียนและบันทึกการทำผิดกฎตามระดับ ใช้พร้อมกันหลายคนผ่านฐานข้อมูลกลาง','Web App · Shared Database','',''],
+ ['เกม 3D','เวรดึก ER','เกมจำลองหมอเวรห้องฉุกเฉิน 5 คืน เดินในห้อง ER แบบ 3D ทำ CPR ช็อกไฟฟ้า และฟังปอด','Three.js · WebGL','',''],
+ ['เกม 3D + AI','หนึ่งวันของฟาริด','จำลองชีวิตชายที่อยู่ร่วมกับเชื้อ HIV ในหมู่บ้านชาวประมงสตูล ตัวละครตอบด้วย AI มีหลายฉากจบ','Three.js · LLM','',''],
+ ['แอปมือถือ + วงจร ESP32','SteadyShot Care','แอปคู่กับปากกาฉีดอินซูลิน แจ้งเตือนเมื่อฉีดสำเร็จ และวงจร ESP32 ที่ปล่อยเข็มเมื่อผ่านครบ 3 ล็อก','HTML/CSS/JS · ESP32 C++','','',1]
+];
+const prices=[
+ ['โปสเตอร์โครงงาน (A1/A0)','ออกแบบจากเนื้อหาที่ลูกค้าส่งมา ได้ไฟล์พร้อมพิมพ์','199–299 บาท'],
+ ['โปสเตอร์ร้าน งานอีเวนต์ หรือโพสต์โซเชียล','ขนาดโพสต์โซเชียล หรือ A4/A3','99–199 บาท'],
+ ['อินโฟกราฟิก 1 หน้า','ราคาตามปริมาณข้อมูล','149–249 บาท'],
+ ['สไลด์นำเสนอ','ขั้นต่ำ 8 หน้า ได้ไฟล์ Canva หรือ PowerPoint ที่แก้ต่อได้','29–39 บาท/หน้า'],
+ ['ตั้งค่า LINE OA พื้นฐาน','ข้อความทักทาย คีย์เวิร์ดตอบอัตโนมัติ 10 คำ และออกแบบ Rich Menu','499–799 บาท'],
+ ['แชตบอต LINE แบบ AI','ตอบคำถามจากข้อมูลร้าน เก็บข้อมูลการจองลง Google Sheet ค่าดูแลรายเดือน 150 บาท','1,500–2,500 บาท'],
+ ['เขียนโค้ดง่ายๆ','เว็บหน้าเดียว ฟอร์ม หรือเว็บแนะนำร้าน','เริ่มต้น 990 บาท']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=document.getElementById('strip');
+strip.innerHTML=posts.map((p,i)=>`<button class="shot" data-i="${i}" aria-label="${esc(p[1])}"><img src="img/${esc(p[0])}" alt="${esc(p[1])}" loading="lazy"></button>`).join('');
+document.getElementById('apps').innerHTML=apps.map(a=>`<article class="card"><span class="kind">${esc(a[0])}</span><h3>${esc(a[1])}${a[6]?'<span class="team">งานทีม</span>':''}</h3><p>${esc(a[2])}</p><span class="stack">${esc(a[3])}</span>${a[4]?`<a href="${esc(a[4])}">${esc(a[5])}</a>`:''}</article>`).join('');
+document.getElementById('ptable').innerHTML=prices.map(p=>`<tr><td><b>${esc(p[0])}</b><small>${esc(p[1])}</small></td><td class="p">${esc(p[2])}</td></tr>`).join('');
+const step=()=>strip.firstElementChild.getBoundingClientRect().width+16;
+document.getElementById('prev').onclick=()=>strip.scrollBy({left:-step(),behavior:'smooth'});
+document.getElementById('next').onclick=()=>strip.scrollBy({left:step(),behavior:'smooth'});
+const box=document.getElementById('box'),big=document.getElementById('big');
+let cur=0;
+let list=posts;
+const show=i=>{cur=(i+list.length)%list.length;big.src='img/'+list[cur][0];big.alt=list[cur][list[cur].length-1]};
+const open=()=>{try{box.showModal()}catch(_){box.setAttribute('open','')}};
+document.getElementById('gal').innerHTML=prints.map((p,i)=>`<figure><button data-i="${i}" aria-label="${esc(p[2])}"><img src="img/${esc(p[0])}" alt="${esc(p[2])}" loading="lazy"></button><figcaption><b>${esc(p[2])}</b>${esc(p[1])}</figcaption></figure>`).join('');
+document.getElementById('gal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;list=prints;show(+b.dataset.i);open()});
+strip.addEventListener('click',e=>{const b=e.target.closest('.shot');if(!b)return;list=posts;show(+b.dataset.i);try{box.showModal()}catch(_){box.setAttribute('open','')}});
+document.getElementById('bclose').onclick=()=>box.close();
+document.getElementById('bprev').onclick=()=>show(cur-1);
+document.getElementById('bnext').onclick=()=>show(cur+1);
+box.addEventListener('click',e=>{if(e.target===box)box.close()});
+document.addEventListener('keydown',e=>{
+  if(box.open){if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1);return}
+  const r=strip.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
+  if(e.key==='ArrowLeft')strip.scrollBy({left:-step(),behavior:'smooth'});
+  if(e.key==='ArrowRight')strip.scrollBy({left:step(),behavior:'smooth'});
+});
+}
+</script>
+</body>
+</html>
