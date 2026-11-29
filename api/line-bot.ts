@@ -515,6 +515,11 @@ export async function GET(req: Request): Promise<Response> {
     enabled: env("BOT_ENABLED") !== "false",
   };
   if (new URL(req.url).searchParams.get("test") === "1") {
+    const bi = await fetch("https://api.line.me/v2/bot/info", {
+      headers: { Authorization: `Bearer ${env("LINE_CHANNEL_ACCESS_TOKEN")}` },
+    });
+    status.lineTokenValid = bi.ok;
+    if (bi.ok) status.botName = (await bi.json()).displayName;
     oidc = req.headers.get("x-vercel-oidc-token");
     try {
       status.reply = await askAI("selftest", "สไลด์ 10 หน้า ราคาเท่าไหร่ครับ");
