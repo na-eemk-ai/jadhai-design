@@ -55,6 +55,293 @@ const FALLBACK =
 const MEDIA_REPLY =
   "ได้รับไฟล์แล้วครับ 📎 แอดมินจะมาดูให้ ถ้าเป็นตัวอย่างงาน พิมพ์บอกประเภทงาน ขนาด และวันที่ต้องใช้เพิ่มได้เลยครับ";
 
+const FAQ: { id: string; kw: string[]; answer: string; weight: number }[] = [
+ {
+  "id": "greet",
+  "kw": [
+   "สวัสดี",
+   "หวัดดี",
+   "hello",
+   "hi ",
+   "ดีครับ",
+   "ดีค่ะ",
+   "อยู่มั้ย",
+   "อยู่ไหม"
+  ],
+  "answer": "สวัสดีครับ ยินดีต้อนรับสู่ จัดให้ Design 🎨 รับทำโปสเตอร์ อินโฟกราฟิก สไลด์ ตั้งค่า LINE OA และเขียนโค้ดง่ายๆ ราคานักเรียน บอกได้เลยครับว่าอยากได้งานแบบไหน ใช้วันไหน เดี๋ยวแอดมินช่วยสรุปให้\nดูผลงานและเรทราคาทั้งหมด: https://jadhai-design.vercel.app",
+  "weight": 1
+ },
+ {
+  "id": "price",
+  "kw": [
+   "ราคา",
+   "เรท",
+   "เท่าไหร่",
+   "เท่าไร",
+   "กี่บาท",
+   "price"
+  ],
+  "answer": "เรทราคาเปิดร้านครับ\n• โปสเตอร์โครงงาน A1/A0: 199–299 บาท\n• โปสเตอร์ร้าน/อีเวนต์/โพสต์โซเชียล: 99–199 บาท\n• อินโฟกราฟิก 1 หน้า: 149–249 บาท\n• สไลด์นำเสนอ: 29–39 บาท/หน้า (ขั้นต่ำ 8 หน้า)\n• ตั้งค่า LINE OA พื้นฐาน: 499–799 บาท\n• แชตบอต LINE แบบ AI: 1,500–2,500 บาท\n• เขียนโค้ดง่ายๆ: เริ่มต้น 990 บาท\nราคาจริงขึ้นกับรายละเอียดงาน แอดมินจะแจ้งราคาก่อนเริ่มทุกครั้งครับ",
+  "weight": 1
+ },
+ {
+  "id": "projposter",
+  "kw": [
+   "โครงงาน",
+   "a1",
+   "a0",
+   "ป้ายนิทรรศการ"
+  ],
+  "answer": "โปสเตอร์โครงงานขนาด A1/A0 ราคา 199–299 บาทครับ ออกแบบจากเนื้อหาที่ลูกค้าส่งมา ได้ไฟล์พร้อมพิมพ์ ส่งเนื้อหา ขนาด และวันที่ต้องใช้มาได้เลยครับ",
+  "weight": 3
+ },
+ {
+  "id": "poster",
+  "kw": [
+   "โปสเตอร์",
+   "ใบปลิว",
+   "โพสต์",
+   "อีเวนต์",
+   "ig",
+   "facebook",
+   "เฟซ",
+   "แบนเนอร์",
+   "poster"
+  ],
+  "answer": "โปสเตอร์ร้าน งานอีเวนต์ หรือโพสต์โซเชียล ราคา 99–199 บาทครับ ทำได้ทั้งขนาดโพสต์ IG/Facebook และ A4/A3",
+  "weight": 2
+ },
+ {
+  "id": "info",
+  "kw": [
+   "อินโฟ",
+   "infographic",
+   "info"
+  ],
+  "answer": "อินโฟกราฟิก 1 หน้า ราคา 149–249 บาทครับ ราคาตามปริมาณข้อมูล ส่งข้อมูลที่อยากใส่มาให้ดูก่อนได้เลยครับ",
+  "weight": 3
+ },
+ {
+  "id": "slide",
+  "kw": [
+   "สไลด์",
+   "พรีเซน",
+   "powerpoint",
+   "ppt",
+   "slide",
+   "นำเสนอ"
+  ],
+  "answer": "สไลด์นำเสนอ หน้าละ 29–39 บาทครับ ขั้นต่ำ 8 หน้า ได้ไฟล์ Canva หรือ PowerPoint ที่แก้ต่อเองได้",
+  "weight": 3
+ },
+ {
+  "id": "lineoa",
+  "kw": [
+   "line oa",
+   "ไลน์ oa",
+   "ไลน์โอเอ",
+   "rich menu",
+   "ริชเมนู",
+   "ตั้งค่าไลน์",
+   "ตั้งค่า line",
+   "oa"
+  ],
+  "answer": "รับครับ ตั้งค่า LINE OA พื้นฐาน 499–799 บาท ได้ข้อความทักทาย คีย์เวิร์ดตอบอัตโนมัติ 10 คำ และออกแบบ Rich Menu ให้ครบ",
+  "weight": 3
+ },
+ {
+  "id": "bot",
+  "kw": [
+   "บอท",
+   "แชทบอท",
+   "แชตบอต",
+   "chatbot",
+   "bot"
+  ],
+  "answer": "ได้ครับ แชตบอต LINE แบบ AI ราคา 1,500–2,500 บาท ตอบคำถามจากข้อมูลร้าน และเก็บข้อมูลการจองลง Google Sheet ได้ ค่าดูแลรายเดือน 150 บาทครับ",
+  "weight": 4
+ },
+ {
+  "id": "code",
+  "kw": [
+   "เว็บ",
+   "โค้ด",
+   "เขียนโปรแกรม",
+   "website",
+   "web",
+   "แอป",
+   "ฟอร์ม"
+  ],
+  "answer": "รับงานโค้ดง่ายๆ ครับ เช่น เว็บหน้าเดียว ฟอร์ม หรือเว็บแนะนำร้าน เริ่มต้น 990 บาท ดูตัวอย่างงานโค้ดได้ที่ https://jadhai-design.vercel.app/#code",
+  "weight": 3
+ },
+ {
+  "id": "portfolio",
+  "kw": [
+   "ผลงาน",
+   "พอร์ต",
+   "ตัวอย่างงาน",
+   "portfolio",
+   "ดูงาน"
+  ],
+  "answer": "ดูผลงานทั้งหมดได้ที่นี่เลยครับ 👉 https://jadhai-design.vercel.app\nมีทั้งโพสต์โซเชียล โปสเตอร์ สไลด์ และงานเว็บ/แอป",
+  "weight": 2
+ },
+ {
+  "id": "howto",
+  "kw": [
+   "จ้างยังไง",
+   "ขั้นตอน",
+   "สั่งยังไง",
+   "สั่งงาน",
+   "เริ่มยังไง",
+   "อยากจ้าง",
+   "จ้างได้"
+  ],
+  "answer": "ขั้นตอนง่ายๆ ครับ\n1) ทักแชต บอกประเภทงาน ขนาด และวันที่ต้องใช้\n2) สรุปราคา ส่งเนื้อหาและตัวอย่างที่ชอบ แล้วโอนมัดจำ 50%\n3) ดูแบบแรกตามเวลาที่ตกลง แก้ได้ 2 ครั้ง\n4) ชำระส่วนที่เหลือ แล้วรับไฟล์พร้อมใช้/พร้อมพิมพ์",
+  "weight": 2
+ },
+ {
+  "id": "pay",
+  "kw": [
+   "มัดจำ",
+   "จ่าย",
+   "โอน",
+   "ชำระ",
+   "พร้อมเพย์",
+   "promptpay"
+  ],
+  "answer": "มัดจำ 50% ก่อนเริ่มงาน และชำระส่วนที่เหลือก่อนรับไฟล์ครับ แอดมินจะแจ้งช่องทางโอนในแชตตอนสรุปราคา",
+  "weight": 3
+ },
+ {
+  "id": "revise",
+  "kw": [
+   "แก้งาน",
+   "แก้ได้",
+   "แก้กี่",
+   "แก้ไข",
+   "revise"
+  ],
+  "answer": "แก้งานได้ 2 ครั้งครับ ถ้าแก้ครั้งที่ 3 ขึ้นไป คิดครั้งละ 30 บาท",
+  "weight": 3
+ },
+ {
+  "id": "rush",
+  "kw": [
+   "ด่วน",
+   "พรุ่งนี้",
+   "ทันมั้ย",
+   "ทันไหม",
+   "รีบ",
+   "วันนี้"
+  ],
+  "answer": "รับงานด่วนภายใน 24 ชั่วโมงครับ บวกเพิ่ม 30% จากราคาปกติ ขึ้นกับคิวงานตอนนั้น ทักบอกรายละเอียดกับเวลาที่ต้องใช้มาก่อนได้เลยครับ",
+  "weight": 3
+ },
+ {
+  "id": "time",
+  "kw": [
+   "กี่วัน",
+   "นานมั้ย",
+   "นานไหม",
+   "เสร็จเมื่อไหร่",
+   "ใช้เวลา",
+   "ได้เมื่อไหร่"
+  ],
+  "answer": "ระยะเวลาขึ้นกับขนาดงานครับ แอดมินจะแจ้งวันส่งแบบแรกตอนสรุปราคา ถ้ารีบใช้ภายใน 24 ชั่วโมง มีบริการงานด่วน +30%",
+  "weight": 3
+ },
+ {
+  "id": "send",
+  "kw": [
+   "ต้องส่งอะไร",
+   "เตรียมอะไร",
+   "ส่งอะไร",
+   "ใช้อะไรบ้าง"
+  ],
+  "answer": "ส่งมาได้เลยครับ: เนื้อหา/ข้อความที่จะใส่ รูปหรือโลโก้ที่ต้องใช้ ขนาดงาน วันที่ต้องใช้ และตัวอย่างสไตล์ที่ชอบ (ถ้ามี)",
+  "weight": 3
+ },
+ {
+  "id": "files",
+  "kw": [
+   "ไฟล์",
+   "pdf",
+   "png",
+   "jpg",
+   "แก้ต่อ",
+   "นามสกุล"
+  ],
+  "answer": "งานออกแบบได้ไฟล์พร้อมใช้หรือพร้อมพิมพ์ (PNG/JPG/PDF) ส่วนสไลด์ได้ไฟล์ Canva หรือ PowerPoint ที่แก้ต่อเองได้ครับ",
+  "weight": 2
+ },
+ {
+  "id": "promo",
+  "kw": [
+   "มีโปร",
+  "โปรโม",
+  "โปรเปิดร้าน",
+   "ส่วนลด",
+   "ลดราคา",
+   "ลดได้",
+   "discount"
+  ],
+  "answer": "โปรเปิดร้านครับ 🎉 ลด 20% สำหรับลูกค้า 5 ท่านแรกที่ช่วยรีวิวงาน",
+  "weight": 3
+ },
+ {
+  "id": "contest",
+  "kw": [
+   "งานแข่ง",
+   "ส่งครู",
+   "แข่งขัน",
+   "ประกวด"
+  ],
+  "answer": "รับออกแบบครับ โดยทำจากเนื้อหาที่ลูกค้าเตรียมมาเอง (ไม่ได้เขียนเนื้อหาโครงงานให้) งานแข่งหรือโครงงาน รบกวนเช็กกติกาของงานก่อนว่าอนุญาตให้จ้างออกแบบได้นะครับ",
+  "weight": 4
+ },
+ {
+  "id": "hours",
+  "kw": [
+   "ตอบกี่โมง",
+   "เปิดกี่โมง",
+   "กี่โมง",
+   "เวลาทำการ",
+   "ตอบแชท",
+   "ตอบช้า"
+  ],
+  "answer": "แอดมินตัวจริงตอบแชตช่วงเย็นวันธรรมดา และวันเสาร์–อาทิตย์ครับ ฝากรายละเอียดงานไว้ได้เลย เดี๋ยวแอดมินมาตอบโดยเร็วครับ",
+  "weight": 3
+ },
+ {
+  "id": "where",
+  "kw": [
+   "อยู่ไหน",
+   "อยู่ที่ไหน",
+   "ต่างจังหวัด",
+   "จังหวัด",
+   "หน้าร้าน",
+   "ส่งของ"
+  ],
+  "answer": "รับงานออนไลน์ทั่วประเทศครับ คุยงานและส่งไฟล์ทาง LINE ได้เลย ไม่ต้องเดินทาง",
+  "weight": 3
+ }
+];
+
+export function faq(text: string): string {
+  const t = " " + text.toLowerCase() + " ";
+  let best: { score: number; answer: string } | null = null;
+  for (const f of FAQ) {
+    const hits = f.kw.filter((k) => t.includes(k)).length;
+    if (!hits) continue;
+    const score = hits * f.weight;
+    if (!best || score > best.score) best = { score, answer: f.answer };
+  }
+  return best?.answer ??
+    "ขอบคุณที่ทักมานะครับ 🙏 แอดมินจะมาตอบโดยเร็ว ระหว่างนี้ดูผลงานและเรทราคาได้ที่ https://jadhai-design.vercel.app\nบอกประเภทงาน ขนาด และวันที่ต้องใช้ไว้ได้เลยครับ";
+}
+
 const MODELS = [
   env("AI_MODEL"),
   "anthropic/claude-haiku-5.5",
@@ -63,7 +350,8 @@ const MODELS = [
   "openai/gpt-5-nano",
 ].filter((m): m is string => !!m);
 let goodModel: string | null = null;
-let oidc: string | null = null; // per-request Vercel OIDC token for AI Gateway
+let oidc: string | null = null;
+let aiBlocked = false; // stop retrying AI on this instance after an account-level error // per-request Vercel OIDC token for AI Gateway
 
 // short per-user memory (resets when the function cold-starts)
 const history = new Map<string, { role: string; text: string }[]>();
@@ -142,15 +430,19 @@ async function handle(ev: any) {
     await line("message/reply", { replyToken: ev.replyToken, messages: [{ type: "text", text: HANDOFF }] });
     return;
   }
-  if (ev.source?.type === "user") {
-    await line("chat/loading/start", { chatId: userId, loadingSeconds: 20 });
+  let answer = "";
+  if (env("AI_MODE") !== "off" && !aiBlocked) {
+    if (ev.source?.type === "user") {
+      await line("chat/loading/start", { chatId: userId, loadingSeconds: 20 });
+    }
+    try {
+      answer = await askAI(userId, text.slice(0, 1500));
+    } catch (e) {
+      console.error(e);
+      if (/customer_verification_required|401/.test(String(e))) aiBlocked = true;
+    }
   }
-  let answer = FALLBACK;
-  try {
-    answer = await askAI(userId, text.slice(0, 1500));
-  } catch (e) {
-    console.error(e);
-  }
+  if (!answer) answer = faq(text);
   await line("message/reply", { replyToken: ev.replyToken, messages: [{ type: "text", text: answer }] });
 }
 
@@ -169,6 +461,7 @@ export async function GET(req: Request): Promise<Response> {
       status.model = goodModel;
     } catch (e) {
       status.error = String(e).slice(0, 600);
+      status.faqReply = faq("สไลด์ 10 หน้า ราคาเท่าไหร่ครับ");
     }
   }
   return Response.json(status);
