@@ -401,7 +401,7 @@ async function askAI(userId: string, text: string): Promise<string> {
     if (!r.ok) {
       lastErr = `${model} ${r.status} ${(await r.text()).slice(0, 300)}`;
       console.warn("AI Gateway", lastErr);
-      if (r.status === 401) break;
+      if (r.status === 401 || /customer_verification_required/.test(lastErr)) break;
       continue;
     }
     const j = await r.json();
