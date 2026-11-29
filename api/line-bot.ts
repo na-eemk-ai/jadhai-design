@@ -1,7 +1,7 @@
 // จัดให้ Design — LINE AI chatbot (Vercel Function)
 // Env vars (Vercel > Project jadhai-design > Settings > Environment Variables):
-//   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN, GEMINI_API_KEY
-// Optional: GEMINI_MODEL (try this model first), BOT_ENABLED ("false" to pause)
+//   LINE_CHANNEL_SECRET, LINE_CHANNEL_ACCESS_TOKEN, (AI uses Vercel AI Gateway via OIDC, no key needed)
+// Optional: AI_MODEL (try this model first), BOT_ENABLED ("false" to pause)
 
 // deno-lint-ignore no-explicit-any
 const env = (k: string): string | undefined => (globalThis as any).process?.env?.[k];
@@ -56,13 +56,14 @@ const MEDIA_REPLY =
   "ได้รับไฟล์แล้วครับ 📎 แอดมินจะมาดูให้ ถ้าเป็นตัวอย่างงาน พิมพ์บอกประเภทงาน ขนาด และวันที่ต้องใช้เพิ่มได้เลยครับ";
 
 const MODELS = [
-  env("GEMINI_MODEL"),
-  "gemini-flash-latest",
-  "gemini-flash-lite-latest",
-  "gemini-3.6-flash",
-  "gemini-3.5-flash-lite",
+  env("AI_MODEL"),
+  "anthropic/claude-haiku-5.5",
+  "google/gemini-3.1-flash-lite",
+  "google/gemini-2.5-flash-lite",
+  "openai/gpt-5-nano",
 ].filter((m): m is string => !!m);
 let goodModel: string | null = null;
+let oidc: string | null = null; // per-request Vercel OIDC token for AI Gateway
 
 // short per-user memory (resets when the function cold-starts)
 const history = new Map<string, { role: string; text: string }[]>();
@@ -93,42 +94,37 @@ async function line(path: string, payload: unknown) {
   if (!r.ok) console.error("LINE", path, r.status, await r.text());
 }
 
-async function askGemini(userId: string, text: string): Promise<string> {
-  const key = env("GEMINI_API_KEY");
-  if (!key) throw new Error("GEMINI_API_KEY missing");
+async function askAI(userId: string, text: string): Promise<string> {
+  const key = env("AI_GATEWAY_API_KEY") || oidc || env("VERCEL_OIDC_TOKEN");
+  if (!key) throw new Error("no AI Gateway credentials");
   const past = history.get(userId) ?? [];
-  const contents = [...past, { role: "user", text }].map((m) => ({
-    role: m.role, parts: [{ text: m.text }],
-  }));
+  const messages = [
+    { role: "system", content: SYSTEM },
+    ...[...past, { role: "user", text }].map((m) => ({ role: m.role, content: m.text })),
+  ];
   const order = goodModel ? [goodModel, ...MODELS.filter((m) => m !== goodModel)] : MODELS;
+  let lastErr = "";
   for (const model of order) {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents,
-          generationConfig: { temperature: 0.4, maxOutputTokens: 600 },
-        }),
-      },
-    );
-    if (r.status === 404 || r.status === 400) {
-      console.warn("model unavailable", model, r.status);
+    const r = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model, messages, max_tokens: 600, temperature: 0.4 }),
+    });
+    if (!r.ok) {
+      lastErr = `${model} ${r.status} ${(await r.text()).slice(0, 300)}`;
+      console.warn("AI Gateway", lastErr);
+      if (r.status === 401) break;
       continue;
     }
-    if (!r.ok) throw new Error(`Gemini ${model} ${r.status} ${await r.text()}`);
     const j = await r.json();
-    const out = (j.candidates?.[0]?.content?.parts ?? [])
-      .map((p: { text?: string }) => p.text ?? "").join("").trim();
-    if (!out) throw new Error("empty answer");
+    const out = String(j.choices?.[0]?.message?.content ?? "").trim();
+    if (!out) { lastErr = `${model} empty`; continue; }
     goodModel = model;
     const clean = out.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").slice(0, 4800);
-    history.set(userId, [...past, { role: "user", text }, { role: "model", text: clean }].slice(-8));
+    history.set(userId, [...past, { role: "user", text }, { role: "assistant", text: clean }].slice(-8));
     return clean;
   }
-  throw new Error("no Gemini model available");
+  throw new Error(lastErr || "no model available");
 }
 
 // deno-lint-ignore no-explicit-any
@@ -151,21 +147,31 @@ async function handle(ev: any) {
   }
   let answer = FALLBACK;
   try {
-    answer = await askGemini(userId, text.slice(0, 1500));
+    answer = await askAI(userId, text.slice(0, 1500));
   } catch (e) {
     console.error(e);
   }
   await line("message/reply", { replyToken: ev.replyToken, messages: [{ type: "text", text: answer }] });
 }
 
-export function GET(): Response {
-  return Response.json({
+export async function GET(req: Request): Promise<Response> {
+  const status: Record<string, unknown> = {
     ok: true,
     lineSecret: !!env("LINE_CHANNEL_SECRET"),
     lineToken: !!env("LINE_CHANNEL_ACCESS_TOKEN"),
-    geminiKey: !!env("GEMINI_API_KEY"),
+    ai: !!(env("AI_GATEWAY_API_KEY") || req.headers.get("x-vercel-oidc-token") || env("VERCEL_OIDC_TOKEN")),
     enabled: env("BOT_ENABLED") !== "false",
-  });
+  };
+  if (new URL(req.url).searchParams.get("test") === "1") {
+    oidc = req.headers.get("x-vercel-oidc-token");
+    try {
+      status.reply = await askAI("selftest", "สไลด์ 10 หน้า ราคาเท่าไหร่ครับ");
+      status.model = goodModel;
+    } catch (e) {
+      status.error = String(e).slice(0, 600);
+    }
+  }
+  return Response.json(status);
 }
 
 export async function POST(req: Request): Promise<Response> {
@@ -175,6 +181,7 @@ export async function POST(req: Request): Promise<Response> {
     return new Response("bad signature", { status: 401 });
   }
   if (env("BOT_ENABLED") === "false") return new Response("paused");
+  oidc = req.headers.get("x-vercel-oidc-token");
   const events = JSON.parse(body).events ?? [];
   await Promise.all(events.map(handle));
   return new Response("ok");
